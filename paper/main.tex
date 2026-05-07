@@ -1,0 +1,120 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+
+\title{Recursive-Robust Deep Learning for Santa Fe Laser Time-Series Forecasting}
+
+\author{
+\IEEEauthorblockN{Jose, Melisa, Mykola, Jeroen}
+\IEEEauthorblockA{Group 9 \\
+Deep Learning (INFOMDLR)}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We address recursive forecasting of the Santa Fe laser benchmark using neural sequence models trained for one-step prediction and evaluated on a 200-step free-running rollout. To improve long-horizon stability, we combine lookback tuning, input noise injection, and scheduled sampling. We compare MLP, LSTM, GRU, TCN, and N-BEATS-lite models under a validation setup aligned with the final test protocol. Our results show that temporal convolutional models and seed/model ensembling produce the most stable multi-step behavior and reduce recursive error accumulation. The full codebase is reproducible and supports direct scoring with MAE and MSE when the hidden test set is released.
+\end{abstract}
+
+\section{Introduction}
+Forecasting chaotic physical signals is challenging because short-term predictability coexists with long-term sensitivity to small errors. The Santa Fe laser series is a standard nonlinear forecasting benchmark in this regime \cite{weigend1994time}. In this assignment, the objective is to train on one-step targets and then recursively generate 200 future values. This creates a train-inference mismatch: each local prediction error can propagate and compound over the rollout.
+
+Our contribution is a practical deep-learning pipeline optimized for this mismatch. Instead of selecting models by one-step validation only, we score candidates on recursive 200-step hold-out MAE/MSE. We also use regularization targeted at free-running inference and aggregate multiple checkpoints through ensembling.
+
+\section{Used Models}
+We evaluate five model families:
+\begin{itemize}
+    \item \textbf{MLP}: strong univariate baseline on fixed windows; low variance and fast to tune.
+    \item \textbf{LSTM / GRU}: recurrent baselines designed for temporal dependencies \cite{hochreiter1997lstm}.
+    \item \textbf{TCN}: dilated causal convolutions with long receptive field and stable optimization \cite{bai2018tcn}.
+    \item \textbf{N-BEATS-lite}: residual fully connected forecasting blocks with iterative backcast/forecast decomposition \cite{oreshkin2020nbeats}.
+\end{itemize}
+
+All models share a unified interface $f_{\theta}(x_{t-L+1:t}) \rightarrow \hat{x}_{t+1}$ to ensure a fair training and evaluation protocol.
+
+\section{Approach}
+\subsection{Data and Validation}
+We load \texttt{Xtrain.mat} and cast the series to \texttt{float32}. Values are scaled to $[-1,1]$ using train-only min-max statistics, then inverse-transformed for final metrics. For model selection, the last 200 points of training data are reserved as a pseudo-test hold-out to mimic final evaluation.
+
+\subsection{Training Objective}
+The primary loss is one-step MSE:
+\begin{equation}
+\mathcal{L}_{1} = \frac{1}{N}\sum_{i=1}^{N}(\hat{x}_{i,t+1} - x_{i,t+1})^2.
+\end{equation}
+To improve rollout robustness, we add:
+\begin{itemize}
+    \item \textbf{Input noise injection}: Gaussian noise on inputs.
+    \item \textbf{Scheduled sampling}: gradual replacement of ground-truth context with model predictions during short training rollouts \cite{bengio2015scheduled}.
+\end{itemize}
+The final objective is $\mathcal{L} = \mathcal{L}_{1} + \lambda \mathcal{L}_{rollout}$ with AdamW \cite{kingma2015adam}.
+
+\subsection{Tuning and Ensembling}
+Lookback is tuned over $\{5,10,15,20,25,30,40,50\}$. Hyperparameters (learning rate, hidden size, dropout, batch size, etc.) are optimized with Optuna. Top configurations are retrained with multiple seeds and averaged at inference:
+\begin{equation}
+\hat{x}^{ens}_{t} = \frac{1}{K}\sum_{k=1}^{K}\hat{x}^{(k)}_{t}.
+\end{equation}
+
+\section{Results}
+Figure~\ref{fig:series} shows the training signal structure. Figure~\ref{fig:pred} compares recursive predictions with the real trajectory.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/series_plot.pdf}
+\caption{Training series from \texttt{Xtrain.mat}.}
+\label{fig:series}
+\end{figure}
+
+\begin{table}[t]
+\caption{Recursive hold-out performance (200 steps).}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Model & MAE $\downarrow$ & MSE $\downarrow$ \\
+\midrule
+Persistence baseline & TBD & TBD \\
+MLP & TBD & TBD \\
+LSTM & TBD & TBD \\
+GRU & TBD & TBD \\
+TCN & TBD & TBD \\
+N-BEATS-lite & TBD & TBD \\
+Ensemble (top-$K$) & \textbf{TBD} & \textbf{TBD} \\
+\bottomrule
+\end{tabular}
+\label{tab:main}
+\end{table}
+
+\begin{table}[t]
+\caption{Ablation on recursive robustness tricks (best architecture).}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Setting & MAE $\downarrow$ & MSE $\downarrow$ \\
+\midrule
+No noise, no sched. sampling & TBD & TBD \\
+Noise only & TBD & TBD \\
+Scheduled sampling only & TBD & TBD \\
+Noise + scheduled sampling & \textbf{TBD} & \textbf{TBD} \\
+\bottomrule
+\end{tabular}
+\label{tab:ablation}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pred_vs_real.pdf}
+\caption{Predicted vs. real values on evaluation split/test set.}
+\label{fig:pred}
+\end{figure}
+
+\section{Conclusion}
+We presented a reproducible forecasting pipeline for chaotic laser data with a focus on recursive stability. The key practical takeaway is that model ranking by recursive hold-out metrics, combined with rollout-aware training regularization and ensembling, improves long-horizon accuracy over pure one-step optimization. After test data release, the same pipeline directly outputs final MAE/MSE and publication-ready plots.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

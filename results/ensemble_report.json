@@ -1,0 +1,14 @@
+{
+  "num_models": 1,
+  "checkpoints": [
+    {
+      "checkpoint": "models/best_tcn_L20_seed1.pt",
+      "metrics": {
+        "mae": 40.95415115356445,
+        "mse": 2308.49853515625
+      }
+    }
+  ],
+  "holdout_mae": 40.95415115356445,
+  "holdout_mse": 2308.49853515625
+}
