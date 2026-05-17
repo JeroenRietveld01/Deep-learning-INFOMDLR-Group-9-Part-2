@@ -4,6 +4,8 @@ End-to-end PyTorch pipeline for 4-class MEG classification (`rest`, `task_motor`
 
 Everything lives in a single Google Colab notebook: `meg_pipeline.ipynb`.
 
+**Repo vs dataset:** Cloning or uploading the course **code** folder (e.g. `DL` from GitHub) is **not** enough. The notebook expects the separate **MEG recording dataset**: directories `Intra/` and `Cross/` full of `.h5` files from the link in `DL_project.pdf`. Without those files, training cells will fail — this is expected, not a bug in the code.
+
 ## What's in the notebook
 
 The notebook implements all four sub-tasks (a)-(d) from the project PDF:
@@ -37,18 +39,16 @@ MyDrive/MEG_data/
     test3/*.h5
 ```
 
-If your data is elsewhere on Drive, set `MANUAL_DATA_ROOT = Path('/content/drive/MyDrive/...')` in the **Setup** cell, or use the **Dataset check** cell to auto-scan MyDrive.
+If your data is elsewhere on Drive (for example you keep everything under `MyDrive/DL/MEG_data/`), set `MANUAL_DATA_ROOT = Path('/content/drive/MyDrive/DL/MEG_data')` in the **Setup** cell. After **Section 3**, run the **Dataset check** cell to confirm paths and list `.h5` counts.
 
 ## Running on Colab
 
 1. Open the notebook on Colab: `File -> Upload notebook -> meg_pipeline.ipynb` (or via the GitHub tab if it is already pushed to the team repo).
 2. `Runtime -> Change runtime type -> Hardware accelerator: T4 GPU`.
-3. **Put the data on Drive** (pick one):
-   - **Easiest:** run the cell **"Upload dataset zip"** (after Setup), select the course `.zip` (password `123` when downloading). It extracts to `MyDrive/MEG_data/`.
-   - **Or:** unzip on your PC and upload `Intra/` + `Cross/` into `MyDrive/MEG_data/` via drive.google.com.
-4. Run **Section 2**, then the **Dataset check** cell — you should see e.g. `[Intra] train: N .h5 files` with N > 0.
-5. Run the rest (Section 6+). Do **not** skip the data step; training cells will fail if `Intra/train` is missing.
-4. Expected wall-clock on a T4: roughly 5-10 min per model per regime with the defaults (3 seeds, 30 epochs, batch 32). The hyperparameter sweep is shorter (1 seed, 15 epochs per config).
+3. **Put the MEG dataset on Drive:** unzip the course archive (password `123` when downloading) on your computer, then upload `Intra/` and `Cross/` so you have `MyDrive/MEG_data/Intra/train/*.h5` (or the same structure inside another folder — then set `MANUAL_DATA_ROOT`).
+4. Run sections **1 → 2 → 3**, then the **Dataset check** cell — you should see e.g. `[Intra] train: N .h5 files` with N > 0.
+5. Run the rest (Section 6+). Training fails if `Intra/train` has no `.h5` files.
+6. Expected wall-clock on a T4: roughly 5–10 min per model per regime with the defaults (3 seeds, 30 epochs, batch 32). The hyperparameter sweep is shorter (1 seed, 15 epochs per config).
 
 ## Running locally
 
