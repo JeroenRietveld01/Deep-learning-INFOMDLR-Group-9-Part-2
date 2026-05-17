@@ -37,13 +37,17 @@ MyDrive/MEG_data/
     test3/*.h5
 ```
 
-If you want to use a different path, edit the `DATA_ROOT` variable in the **Setup** cell of the notebook.
+If your data is elsewhere on Drive, set `MANUAL_DATA_ROOT = Path('/content/drive/MyDrive/...')` in the **Setup** cell, or use the **Dataset check** cell to auto-scan MyDrive.
 
 ## Running on Colab
 
 1. Open the notebook on Colab: `File -> Upload notebook -> meg_pipeline.ipynb` (or via the GitHub tab if it is already pushed to the team repo).
 2. `Runtime -> Change runtime type -> Hardware accelerator: T4 GPU`.
-3. Run `Runtime -> Run all`. The first cell will install `h5py` and `scipy`. The second-to-last cell will dump the full result bundle to `outputs/all_results.json`; figures will be in `outputs/figures/`.
+3. **Put the data on Drive** (pick one):
+   - **Easiest:** run the cell **"Upload dataset zip"** (after Setup), select the course `.zip` (password `123` when downloading). It extracts to `MyDrive/MEG_data/`.
+   - **Or:** unzip on your PC and upload `Intra/` + `Cross/` into `MyDrive/MEG_data/` via drive.google.com.
+4. Run **Section 2**, then the **Dataset check** cell — you should see e.g. `[Intra] train: N .h5 files` with N > 0.
+5. Run the rest (Section 6+). Do **not** skip the data step; training cells will fail if `Intra/train` is missing.
 4. Expected wall-clock on a T4: roughly 5-10 min per model per regime with the defaults (3 seeds, 30 epochs, batch 32). The hyperparameter sweep is shorter (1 seed, 15 epochs per config).
 
 ## Running locally
