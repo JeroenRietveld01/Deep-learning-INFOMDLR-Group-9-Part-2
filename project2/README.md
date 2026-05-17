@@ -21,6 +21,26 @@ The notebook implements all four sub-tasks (a)-(d) from the project PDF:
 9. Confusion matrices and training curves.
 10. Markdown answers to tasks (a)-(d), ready to be moved into the IEEE paper.
 
+## Bundled dataset folder (local / repo)
+
+If you keep the course files inside the repo, use this layout (already supported by the notebook):
+
+```
+project2/
+  meg_pipeline.ipynb
+  Final Project data/
+    Intra/
+      train/*.h5
+      test/*.h5
+    Cross/
+      train/*.h5
+      test1/*.h5
+      test2/*.h5
+      test3/*.h5
+```
+
+Run Jupyter/Colab with **working directory** = `project2/` **or** the parent folder `DL/` (the notebook searches both). If auto-discovery fails, set `MANUAL_DATA_ROOT` in the Setup cell to the folder that **directly contains** `Intra` and `Cross`.
+
 ## Getting the data
 
 1. Download the dataset zip from the link in `DL_project (1).pdf` (password `123`).
