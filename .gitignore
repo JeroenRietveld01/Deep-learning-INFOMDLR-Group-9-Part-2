@@ -20,6 +20,9 @@ ENV/
 # Jupyter
 .ipynb_checkpoints/
 
+# Project 2 — MEG course dataset (very large; keep on Drive / separate hosting)
+project2/Final Project data/
+
 # Optuna / training artifacts (uncomment if you do NOT want to push these)
 # results/runs/
 # models/*.pt
