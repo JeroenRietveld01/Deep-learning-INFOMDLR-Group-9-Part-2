@@ -1,0 +1,11 @@
+{
+  "sr_original": 2034,
+  "sr_target": 250,
+  "notch_freq": 60.0,
+  "notch_quality": 30.0,
+  "window_sec": 2.0,
+  "overlap": 0.5,
+  "output_dir": "preprocessed",
+  "window_samples": 500,
+  "stride_samples": 250
+}
